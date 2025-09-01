@@ -1,31 +1,26 @@
-# 基础依赖
+# 分页HTML转PDF工具依赖包
+# 此文件包含html_to_pdf.py程序运行所需的所有第三方依赖
+
+# 基础HTTP请求库
 requests>=2.31.0
 
-# 方案1: 使用pdfkit (需要安装wkhtmltopdf)
-pdfkit>=1.0.0
-
-# 方案2: 使用weasyprint (无需额外安装，但在Windows上可能需要额外配置)
-weasyprint>=60.0
-
-# 方案3: 使用reportlab (纯Python实现)
-reportlab>=4.0.0
+# HTML解析库
 beautifulsoup4>=4.12.0
 
-# 方案4: 使用Selenium (推荐，支持JavaScript和分页)
+# PDF生成核心库 (需要额外安装wkhtmltopdf)
+pdfkit>=1.0.0
+
+# 浏览器自动化库 - 处理动态内容和分页结构
 selenium>=4.15.0
+
+# 自动管理ChromeDriver
 webdriver-manager>=4.0.0
-PyPDF2>=3.0.0requests>=2.31.0
 
-# 方案1: 使用pdfkit (需要安装wkhtmltopdf)
-pdfkit>=1.0.0
-
-# 方案2: 使用weasyprint (无需额外安装，但Windows上可能有依赖问题)
-weasyprint>=60.0
-
-# 方案3: 使用reportlab (纯Python实现)
-reportlab>=4.0.0
-beautifulsoup4>=4.12.0
-
-# 浏览器自动化和PDF处理
-playwright>=1.40.0
+# PDF文件合并和处理
 PyPDF2>=3.0.0
+
+# 注意：
+# 1. 程序还使用了以下Python标准库（无需安装）：
+#    - os, time, re, datetime, urllib.parse
+# 2. 必须额外安装wkhtmltopdf系统工具
+# 3. 需要安装Chrome浏览器
