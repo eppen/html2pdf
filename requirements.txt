@@ -1,0 +1,8 @@
+# 基础依赖
+requests>=2.31.0
+
+# 方案1: 使用pdfkit (需要安装wkhtmltopdf)
+pdfkit>=1.0.0
+
+# 方案2: 使用weasyprint (无需额外安装)
+weasyprint>=60.0
