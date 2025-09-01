@@ -104,8 +104,8 @@ class PagedHTMLToPDFConverter:
         except Exception as e:
             raise Exception(f"获取页面失败: {str(e)}")
     
-    def extract_pages_from_html(self, html_content):
-        """从HTML中提取各个页面div"""
+    def extract_pages_from_html(self, html_content, base_url):
+        """从HTML中提取各个页面div，保持服务器端资源路径"""
         try:
             soup = BeautifulSoup(html_content, 'html.parser')
             
@@ -120,7 +120,6 @@ class PagedHTMLToPDFConverter:
             print(f"找到页面容器: {page_container.get('id', page_container.get('class', 'unknown'))}")
             
             # 查找所有页面div
-            # 通常页面div有特定的class或id模式
             page_divs = []
             
             # 方法1: 查找有data-page-no属性的div
@@ -150,22 +149,18 @@ class PagedHTMLToPDFConverter:
             if not page_divs:
                 raise Exception("未找到任何页面div")
             
-            # 获取原始HTML的head部分（包含CSS样式）
-            head = soup.find('head')
-            head_content = str(head) if head else "<head></head>"
-            
             pages = []
             for i, page_div in enumerate(page_divs, 1):
                 page_id = page_div.get('id', f'page_{i}')
-                page_html = self.create_standalone_page_html(head_content, str(page_div))
                 pages.append({
                     'id': page_id,
                     'number': i,
-                    'html': page_html
+                    'div_element': page_div,  # 保存原始div元素
+                    'base_url': base_url     # 保存基础URL
                 })
                 print(f"提取页面 {i}: {page_id}")
             
-            return pages
+            return pages, soup  # 返回页面列表和完整的soup对象
             
         except Exception as e:
             raise Exception(f"提取页面失败: {str(e)}")
@@ -282,8 +277,16 @@ class PagedHTMLToPDFConverter:
             
             for page in pages:
                 temp_pdf_path = os.path.join(temp_dir, f"page_{page['number']:03d}.pdf")
+                temp_html_path = os.path.join(temp_dir, f"page_{page['number']:03d}.html")
+                
                 print(f"转换页面 {page['number']}: {page['id']}")
                 
+                # 保存HTML到临时文件
+                with open(temp_html_path, 'w', encoding='utf-8') as f:
+                    f.write(page['html'])
+                temp_files.append(temp_html_path)
+                
+                # 转换为PDF
                 self.convert_page_to_pdf(page['html'], temp_pdf_path)
                 pdf_files.append(temp_pdf_path)
                 temp_files.append(temp_pdf_path)
@@ -298,6 +301,14 @@ class PagedHTMLToPDFConverter:
             
             # 合并PDF
             self.merge_pdfs(pdf_files, final_output_path)
+            
+            # 显示临时文件信息
+            if keep_temp_files:
+                print(f"\n📁 临时文件保存在: {os.path.abspath(temp_dir)}")
+                print("包含以下文件:")
+                for temp_file in temp_files:
+                    if os.path.exists(temp_file):
+                        print(f"   - {os.path.basename(temp_file)}")
             
             # 清理临时文件
             if not keep_temp_files:
@@ -354,7 +365,8 @@ def main():
             custom_filename = input("文件名: ").strip()
             
             # 询问是否保留临时文件
-            print("\n是否保留临时PDF文件？(y/n，默认为n):")
+            print("\n是否保留临时文件？(y/n，默认为n):")
+            print("临时文件包括: 每页的HTML文件和PDF文件")
             keep_temp = input().strip().lower() in ['y', 'yes', '是']
             
             # 执行转换

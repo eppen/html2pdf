@@ -210,7 +210,7 @@ def test_conversion_with_file():
             url=file_url,
             output_dir="./test_output",
             custom_filename="test_paged_conversion",
-            keep_temp_files=True
+            keep_temp_files=True  # 保留临时文件以便查看
         )
         
         print(f"✅ 转换成功！输出文件: {output_path}")

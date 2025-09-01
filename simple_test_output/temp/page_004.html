@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<title>分页测试文档</title>
+<style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            padding: 0; 
+        }
+        #page-container {
+            width: 100%;
+        }
+        .pf {
+            width: 100%;
+            height: 2757px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            padding: 20px;
+            box-sizing: border-box;
+            page-break-after: always;
+        }
+        .page-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .page-content {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+        }
+        .highlight {
+            background-color: #f39c12;
+            color: white;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div style="margin: 0; padding: 20px;">
+        <div class="pf w0 h0" data-page-no="4" id="p4">
+<div class="page-title">第四页 - 总结</div>
+<div class="page-content">
+<h2>测试总结</h2>
+<p>本次分页HTML转PDF测试包含以下特性：</p>
+<ol>
+<li><strong>页面识别</strong>：正确识别page-container下的各个页面div</li>
+<li><strong>样式保持</strong>：保持原有的CSS样式</li>
+<li><strong>内容完整</strong>：每页内容完整转换</li>
+<li><strong>PDF合并</strong>：所有页面合并为单一PDF文件</li>
+</ol>
+<div class="highlight">
+<p>测试结果：如果您能看到这个PDF，说明功能运行正常！</p>
+</div>
+<p>页面编号: 4</p>
+<p>测试完成时间: 2025-09-01 10:40:28</p>
+</div>
+</div>
+    </div>
+</body>
+</html>
