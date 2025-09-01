@@ -165,8 +165,76 @@ class PagedHTMLToPDFConverter:
         except Exception as e:
             raise Exception(f"提取页面失败: {str(e)}")
     
+    def create_page_focused_html(self, original_soup, target_page_div, base_url):
+        """创建只显示特定页面的完整HTML，保持所有资源路径"""
+        try:
+            # 创建原始HTML的副本
+            soup_copy = BeautifulSoup(str(original_soup), 'html.parser')
+            
+            # 添加base标签以确保资源路径正确
+            head = soup_copy.find('head')
+            if head:
+                # 移除可能存在的base标签
+                existing_base = head.find('base')
+                if existing_base:
+                    existing_base.decompose()
+                
+                # 添加新的base标签
+                base_tag = soup_copy.new_tag('base', href=base_url)
+                head.insert(0, base_tag)
+            
+            # 查找page-container
+            page_container = soup_copy.find('div', id='page-container')
+            if not page_container:
+                page_container = soup_copy.find('div', class_=lambda x: x and 'page' in x.lower())
+            
+            if page_container:
+                # 获取目标页面的ID
+                target_page_id = target_page_div.get('id')
+                
+                # 找到并保留目标页面，隐藏其他页面
+                all_page_divs = page_container.find_all('div', recursive=False)
+                
+                for div in all_page_divs:
+                    if div.get('id') != target_page_id:
+                        # 隐藏其他页面
+                        div['style'] = 'display: none;'
+                
+                # 添加样式确保只显示目标页面
+                style_content = f"""
+                <style>
+                    /* 隐藏除目标页面外的所有页面 */
+                    #page-container > div {{
+                        display: none !important;
+                    }}
+                    #page-container > div#{target_page_id} {{
+                        display: block !important;
+                    }}
+                    /* 确保页面正确显示 */
+                    body {{
+                        margin: 0;
+                        padding: 0;
+                    }}
+                    #{target_page_id} {{
+                        margin: 0;
+                        padding: 20px;
+                    }}
+                </style>
+                """
+                
+                # 添加样式到head
+                head = soup_copy.find('head')
+                if head:
+                    style_tag = BeautifulSoup(style_content, 'html.parser')
+                    head.append(style_tag)
+            
+            return str(soup_copy)
+            
+        except Exception as e:
+            raise Exception(f"创建页面HTML失败: {str(e)}")
+    
     def create_standalone_page_html(self, head_content, page_div_html):
-        """创建独立的页面HTML"""
+        """创建独立的页面HTML（已废弃，保留为兼容性）"""
         html_template = f"""<!DOCTYPE html>
 <html>
 {head_content}
@@ -263,7 +331,7 @@ class PagedHTMLToPDFConverter:
             html_content = self.get_page_content(url)
             
             # 提取各个页面
-            pages = self.extract_pages_from_html(html_content)
+            pages, original_soup = self.extract_pages_from_html(html_content, url)
             
             if not pages:
                 raise Exception("未找到任何页面内容")
@@ -281,13 +349,20 @@ class PagedHTMLToPDFConverter:
                 
                 print(f"转换页面 {page['number']}: {page['id']}")
                 
+                # 创建只显示当前页面的完整HTML
+                page_html = self.create_page_focused_html(
+                    original_soup, 
+                    page['div_element'], 
+                    page['base_url']
+                )
+                
                 # 保存HTML到临时文件
                 with open(temp_html_path, 'w', encoding='utf-8') as f:
-                    f.write(page['html'])
+                    f.write(page_html)
                 temp_files.append(temp_html_path)
                 
                 # 转换为PDF
-                self.convert_page_to_pdf(page['html'], temp_pdf_path)
+                self.convert_page_to_pdf(page_html, temp_pdf_path)
                 pdf_files.append(temp_pdf_path)
                 temp_files.append(temp_pdf_path)
             
