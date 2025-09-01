@@ -19,7 +19,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from webdriver_manager.chrome import ChromeDriverManager
 from bs4 import BeautifulSoup
 import pdfkit
-from PyPDF2 import PdfMerger
+from PyPDF2 import PdfMerger, PdfReader, PdfWriter
 import re
 
 
@@ -251,10 +251,10 @@ class PagedHTMLToPDFConverter:
         try:
             options = {
                 'page-size': 'A4',
-                'margin-top': '0.5in',
-                'margin-right': '0.5in', 
-                'margin-bottom': '0.5in',
-                'margin-left': '0.5in',
+                'margin-top': '0.2in',
+                'margin-right': '0.3in', 
+                'margin-bottom': '0.3in',
+                'margin-left': '0.2in',
                 'encoding': "UTF-8",
                 'no-outline': None,
                 'enable-local-file-access': None,
@@ -265,10 +265,40 @@ class PagedHTMLToPDFConverter:
             }
             
             pdfkit.from_string(page_html, output_path, options=options)
+            
+            # 检查生成的PDF页数，如果大于1页则只保留第一页
+            self._ensure_single_page_pdf(output_path)
+            
             return True
             
         except Exception as e:
             raise Exception(f"PDF转换失败: {str(e)}")
+    
+    def _ensure_single_page_pdf(self, pdf_path):
+        """确保PDF只有一页，如果有多页则只保留第一页"""
+        try:
+            from PyPDF2 import PdfReader, PdfWriter
+            
+            # 读取PDF文件
+            reader = PdfReader(pdf_path)
+            page_count = len(reader.pages)
+            
+            if page_count > 1:
+                print(f"⚠️ 检测到PDF有{page_count}页，将只保留第一页")
+                
+                # 创建新的PDF写入器，只包含第一页
+                writer = PdfWriter()
+                writer.add_page(reader.pages[0])
+                
+                # 重写文件
+                with open(pdf_path, 'wb') as output_file:
+                    writer.write(output_file)
+                
+                print(f"✅ 已将PDF裁剪为单页")
+            
+        except Exception as e:
+            print(f"⚠️ 检查PDF页数时出错: {str(e)}")
+            # 不抛出异常，因为这不是关键错误
     
     def merge_pdfs(self, pdf_files, output_path):
         """合并多个PDF文件"""
