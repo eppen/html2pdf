@@ -4,6 +4,21 @@ requests>=2.31.0
 # 方案1: 使用pdfkit (需要安装wkhtmltopdf)
 pdfkit>=1.0.0
 
+# 方案2: 使用weasyprint (无需额外安装，但在Windows上可能需要额外配置)
+weasyprint>=60.0
+
+# 方案3: 使用reportlab (纯Python实现)
+reportlab>=4.0.0
+beautifulsoup4>=4.12.0
+
+# 方案4: 使用Selenium (推荐，支持JavaScript和分页)
+selenium>=4.15.0
+webdriver-manager>=4.0.0
+PyPDF2>=3.0.0requests>=2.31.0
+
+# 方案1: 使用pdfkit (需要安装wkhtmltopdf)
+pdfkit>=1.0.0
+
 # 方案2: 使用weasyprint (无需额外安装，但Windows上可能有依赖问题)
 weasyprint>=60.0
 

@@ -11,6 +11,15 @@ import requests
 from urllib.parse import urlparse
 import pdfkit
 from datetime import datetime
+from selenium import webdriver
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from webdriver_manager.chrome import ChromeDriverManager
+import PyPDF2
+import time
 from playwright.sync_api import sync_playwright
 import PyPDF2
 import time
@@ -25,6 +34,37 @@ class HTMLToPDFConverter:
         self.session.headers.update({
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
         })
+        self.driver = None
+        self.use_selenium = False
+        
+    def init_selenium(self, headless=True):
+        """初始化Selenium浏览器"""
+        try:
+            chrome_options = Options()
+            if headless:
+                chrome_options.add_argument('--headless')
+            chrome_options.add_argument('--no-sandbox')
+            chrome_options.add_argument('--disable-dev-shm-usage')
+            chrome_options.add_argument('--disable-gpu')
+            chrome_options.add_argument('--window-size=1920,1080')
+            
+            service = Service(ChromeDriverManager().install())
+            self.driver = webdriver.Chrome(service=service, options=chrome_options)
+            self.use_selenium = True
+            print("✅ Selenium浏览器初始化成功")
+            return True
+        except Exception as e:
+            print(f"⚠️ Selenium初始化失败: {str(e)}")
+            print("将使用requests方式获取页面内容")
+            self.use_selenium = False
+            return False
+    
+    def close_selenium(self):
+        """关闭Selenium浏览器"""
+        if self.driver:
+            self.driver.quit()
+            self.driver = None
+            self.use_selenium = False
         
     def validate_url(self, url):
         """验证URL是否有效"""
