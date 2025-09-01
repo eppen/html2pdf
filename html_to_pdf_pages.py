@@ -199,6 +199,16 @@ class PagedHTMLToPDFConverter:
                     if div.get('id') != target_page_id:
                         # 隐藏其他页面
                         div['style'] = 'display: none;'
+                    else:
+                        # 为当前页面的div的第一个子div添加opened类
+                        first_child_div = div.find('div')
+                        if first_child_div:
+                            current_classes = first_child_div.get('class', [])
+                            if isinstance(current_classes, str):
+                                current_classes = current_classes.split()
+                            if 'opened' not in current_classes:
+                                current_classes.append('opened')
+                                first_child_div['class'] = current_classes
                 
                 # 添加样式确保只显示目标页面
                 style_content = f"""
